@@ -1,0 +1,574 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Cheatsheets — DevOps Master</title>
+  <link rel="stylesheet" href="css/base.css">
+  <link rel="stylesheet" href="css/layout.css">
+  <link rel="stylesheet" href="css/components.css">
+  <style>
+    /* ── CHEAT HERO ──────────────────────────────────── */
+    .cheat-hero {
+      padding: var(--gap-lg) 0 var(--gap);
+      margin-bottom: var(--gap);
+    }
+    .cheat-hero-title {
+      font-family: var(--font-display);
+      font-size: 1.4rem;
+      font-weight: 900;
+      color: var(--text-bright);
+      margin-bottom: 6px;
+    }
+    .cheat-hero-sub {
+      font-family: var(--font-mono);
+      font-size: .68rem;
+      color: var(--text-dim);
+    }
+
+    /* ── SEARCH BAR ──────────────────────────────────── */
+    .cheat-search-bar {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: var(--gap);
+      flex-wrap: wrap;
+    }
+    .cheat-search-wrap {
+      flex: 1;
+      min-width: 200px;
+      position: relative;
+    }
+    .cheat-search-icon {
+      position: absolute;
+      left: 12px; top: 50%;
+      transform: translateY(-50%);
+      color: var(--text-dim);
+      font-size: .85rem;
+      pointer-events: none;
+    }
+    #cheat-search {
+      width: 100%;
+      padding: 10px 14px 10px 36px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--r);
+      font-family: var(--font-mono);
+      font-size: .75rem;
+      color: var(--text-bright);
+      outline: none;
+      transition: border-color var(--fast) var(--ease);
+    }
+    #cheat-search::placeholder { color: var(--text-muted); }
+    #cheat-search:focus { border-color: rgba(var(--accent-rgb), .4); }
+
+    .cheat-count-badge {
+      font-family: var(--font-mono);
+      font-size: .65rem;
+      color: var(--text-dim);
+      white-space: nowrap;
+    }
+
+    /* ── TOPIC TABS ──────────────────────────────────── */
+    .cheat-tabs {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+      margin-bottom: var(--gap);
+      padding-bottom: var(--gap);
+      border-bottom: 1px solid var(--border);
+    }
+    .cheat-tab {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 6px 13px;
+      border-radius: 999px;
+      font-family: var(--font-mono);
+      font-size: .67rem;
+      font-weight: 600;
+      border: 1px solid var(--border);
+      background: transparent;
+      color: var(--text-dim);
+      cursor: pointer;
+      transition: all var(--fast) var(--ease);
+    }
+    .cheat-tab:hover { border-color: var(--border-2); color: var(--text); }
+    .cheat-tab.active {
+      background: rgba(var(--tc-rgb), .12);
+      color: var(--tc-color);
+      border-color: rgba(var(--tc-rgb), .35);
+    }
+
+    /* ── CHEAT GRID ──────────────────────────────────── */
+    #cheat-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+      gap: var(--gap);
+      margin-bottom: var(--gap-xl);
+      align-items: start;
+    }
+
+    .cheat-section {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--r-lg);
+      overflow: hidden;
+      transition: border-color var(--mid) var(--ease);
+    }
+    .cheat-section:hover { border-color: var(--border-2); }
+
+    .cheat-sec-title {
+      padding: 10px 16px;
+      font-family: var(--font-mono);
+      font-size: .65rem;
+      font-weight: 700;
+      letter-spacing: .12em;
+      text-transform: uppercase;
+      background: rgba(0,0,0,.25);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .cheat-row {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 8px;
+      align-items: center;
+      padding: 8px 14px;
+      border-bottom: 1px solid var(--border);
+      transition: background var(--fast) var(--ease);
+    }
+    .cheat-row:last-child { border-bottom: none; }
+    .cheat-row:hover { background: var(--card-2); }
+    .cheat-row.hl { background: rgba(var(--accent-rgb), .03); }
+
+    .cheat-cmd {
+      font-family: var(--font-mono);
+      font-size: .69rem;
+      color: var(--accent, var(--green));
+      cursor: pointer;
+      transition: color var(--fast) var(--ease);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      min-width: 0;
+    }
+    .cheat-cmd:hover { color: var(--text-bright); }
+
+    .cheat-desc {
+      font-family: var(--font-body);
+      font-size: .67rem;
+      color: var(--text-dim);
+      text-align: right;
+      line-height: 1.3;
+      flex-shrink: 0;
+      max-width: 160px;
+    }
+
+    /* show/hide copy hint on hover */
+    .cheat-row:hover .cheat-cmd::after {
+      content: ' 📋';
+      opacity: .5;
+      font-size: .6em;
+    }
+
+    /* ── COMBINED VIEW ───────────────────────────────── */
+    .combined-view #cheat-grid {
+      grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+    }
+
+    /* Topic divider for combined view */
+    .cheat-topic-divider {
+      grid-column: 1 / -1;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 6px 0 2px;
+      font-family: var(--font-mono);
+      font-size: .62rem;
+      font-weight: 700;
+      letter-spacing: .15em;
+      text-transform: uppercase;
+      color: var(--text-dim);
+    }
+    .cheat-topic-divider::after {
+      content: '';
+      flex: 1;
+      height: 1px;
+      background: var(--border);
+    }
+    .cheat-topic-divider-icon { font-size: .9rem; }
+
+    /* ── EMPTY STATE ─────────────────────────────────── */
+    .cheat-empty {
+      grid-column: 1 / -1;
+      text-align: center;
+      padding: var(--gap-xl);
+    }
+    .cheat-empty-icon { font-size: 2.5rem; margin-bottom: 12px; }
+    .cheat-empty-title {
+      font-family: var(--font-display);
+      font-size: .9rem;
+      font-weight: 700;
+      color: var(--text-bright);
+      margin-bottom: 6px;
+    }
+    .cheat-empty-sub {
+      font-family: var(--font-mono);
+      font-size: .68rem;
+      color: var(--text-dim);
+    }
+
+    /* ── LOADING ─────────────────────────────────────── */
+    .cheat-loading {
+      grid-column: 1 / -1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      padding: var(--gap-xl);
+      font-family: var(--font-mono);
+      font-size: .68rem;
+      color: var(--text-dim);
+    }
+    .cheat-loading-spin {
+      width: 20px; height: 20px;
+      border: 2px solid var(--border);
+      border-top-color: var(--accent, var(--green));
+      border-radius: 50%;
+      animation: spin .8s linear infinite;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    /* ── PRINT-FRIENDLY CHEAT ROW ────────────────────── */
+    @media print {
+      .header, .cheat-tabs, .cheat-search-bar, .cheat-hero-sub { display: none; }
+      #cheat-grid { grid-template-columns: 1fr 1fr; }
+      .cheat-section { break-inside: avoid; }
+    }
+  </style>
+</head>
+<body data-page="cheatsheet">
+
+  <div id="toast-container"></div>
+
+  <!-- ── HEADER ─────────────────────────────────────── -->
+  <header class="header">
+    <div class="header-inner container">
+      <a class="header-logo" href="index.html">
+        <span class="header-logo-icon">⚡</span>
+        <span>DevOps <strong>Master</strong></span>
+      </a>
+      <nav class="header-nav">
+        <a class="header-nav-link" data-page="dashboard"  href="index.html">Dashboard</a>
+        <a class="header-nav-link" data-page="study"      href="study.html">Study</a>
+        <a class="header-nav-link" data-page="quiz"       href="quiz.html">Quiz</a>
+        <a class="header-nav-link" data-page="cheatsheet" href="cheatsheet.html">Cheatsheets</a>
+      </nav>
+      <div class="header-stats">
+        <div class="header-stat">
+          <span class="header-stat-icon">🔥</span>
+          <span id="h-streak">0</span>
+        </div>
+        <div class="header-stat">
+          <span class="header-stat-icon">✓</span>
+          <span id="h-mastered">0</span>
+        </div>
+        <div class="header-stat" style="color:var(--star)">
+          <span class="header-stat-icon">★</span>
+          <span id="h-starred">0</span>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- ── MAIN ──────────────────────────────────────── -->
+  <main class="container">
+
+    <!-- HERO -->
+    <div class="cheat-hero">
+      <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px">
+        <div>
+          <h1 class="cheat-hero-title">📋 Cheatsheets</h1>
+          <div class="cheat-hero-sub" id="cheat-count">Loading…</div>
+        </div>
+        <button class="btn btn-ghost btn-sm" onclick="window.print()" title="Print cheatsheet">🖨 Print</button>
+      </div>
+    </div>
+
+    <!-- SEARCH BAR -->
+    <div class="cheat-search-bar">
+      <div class="cheat-search-wrap">
+        <span class="cheat-search-icon">🔍</span>
+        <input type="text" id="cheat-search" placeholder="Search commands, descriptions…" autocomplete="off">
+      </div>
+      <button class="btn btn-ghost btn-sm" id="btn-clear-search" style="display:none">Clear</button>
+    </div>
+
+    <!-- TOPIC TABS -->
+    <div class="cheat-tabs" id="cheat-tabs">
+      <button class="cheat-tab active" data-topic="all"
+        style="--tc-rgb:61,255,122;--tc-color:var(--green)">
+        ⚡ All Topics
+      </button>
+      <!-- more tabs added by JS -->
+    </div>
+
+    <!-- CHEAT GRID (rendered by JS / Cheatsheet engine) -->
+    <div id="cheat-grid">
+      <div class="cheat-loading">
+        <div class="cheat-loading-spin"></div>
+        Loading cheatsheets…
+      </div>
+    </div>
+
+  </main>
+
+  <!-- ── SCRIPTS ────────────────────────────────────── -->
+  <script src="js/progress.js"></script>
+  <script src="js/ui.js"></script>
+  <script src="js/app.js"></script>
+  <script src="js/cheatsheet.js"></script>
+
+  <script>
+  // ── CHEATSHEET PAGE STATE ──────────────────────────
+  let _activeTopic = 'all';
+  let _searchVal   = '';
+  let _loadedData  = {};   // topicKey -> CHEAT array
+  let _loadedScripts = new Set();
+
+  function getParam(name) {
+    return new URLSearchParams(window.location.search).get(name);
+  }
+
+  function loadScript(src) {
+    return new Promise((res, rej) => {
+      if (_loadedScripts.has(src)) { res(); return; }
+      const s = document.createElement('script');
+      s.src = src;
+      s.onload = () => { _loadedScripts.add(src); res(); };
+      s.onerror = rej;
+      document.head.appendChild(s);
+    });
+  }
+
+  // ── RENDER ─────────────────────────────────────────
+  function renderGrid() {
+    const grid = document.getElementById('cheat-grid');
+    grid.innerHTML = '';
+
+    const topics = _activeTopic === 'all'
+      ? Object.keys(_loadedData)
+      : (_loadedData[_activeTopic] ? [_activeTopic] : []);
+
+    if (topics.length === 0) {
+      grid.innerHTML = `
+        <div class="cheat-loading">
+          <div class="cheat-loading-spin"></div>
+          Loading…
+        </div>`;
+      return;
+    }
+
+    let totalVisible = 0;
+
+    topics.forEach(topicKey => {
+      const sections = _loadedData[topicKey] || [];
+      const t = TOPICS[topicKey];
+      const isAll = _activeTopic === 'all';
+
+      let topicHasContent = false;
+      const sectionEls = [];
+
+      sections.forEach(sec => {
+        const items = _searchVal
+          ? sec.items.filter(it =>
+              it.cmd.toLowerCase().includes(_searchVal) ||
+              it.desc.toLowerCase().includes(_searchVal))
+          : sec.items;
+
+        if (items.length === 0) return;
+        topicHasContent = true;
+        totalVisible += items.length;
+
+        const secEl = document.createElement('div');
+        secEl.className = 'cheat-section';
+
+        const titleEl = document.createElement('div');
+        titleEl.className = 'cheat-sec-title';
+        titleEl.style.color = sec.color || (t ? t.color : 'var(--accent)');
+        titleEl.textContent = sec.title;
+        secEl.appendChild(titleEl);
+
+        items.forEach(item => {
+          const row = document.createElement('div');
+          row.className = 'cheat-row' + (_searchVal ? ' hl' : '');
+
+          const cmd = document.createElement('div');
+          cmd.className = 'cheat-cmd';
+          cmd.textContent = item.cmd;
+          cmd.title = 'Click to copy';
+          cmd.onclick = () => UI.copyText(item.cmd);
+
+          const desc = document.createElement('div');
+          desc.className = 'cheat-desc';
+          desc.textContent = item.desc;
+
+          row.appendChild(cmd);
+          row.appendChild(desc);
+          secEl.appendChild(row);
+        });
+
+        sectionEls.push(secEl);
+      });
+
+      if (!topicHasContent) return;
+
+      // In combined view, add topic divider
+      if (isAll && t) {
+        const divider = document.createElement('div');
+        divider.className = 'cheat-topic-divider';
+        divider.style.color = t.color;
+        divider.innerHTML = `<span class="cheat-topic-divider-icon">${t.icon}</span> ${t.label}`;
+        grid.appendChild(divider);
+      }
+
+      sectionEls.forEach(el => grid.appendChild(el));
+    });
+
+    // Update count
+    const countEl = document.getElementById('cheat-count');
+    if (countEl) {
+      countEl.textContent = `${totalVisible} commands${_searchVal ? ` matching "${_searchVal}"` : ''}`;
+    }
+
+    // Empty state
+    if (totalVisible === 0) {
+      grid.innerHTML = `
+        <div class="cheat-empty">
+          <div class="cheat-empty-icon">🔍</div>
+          <div class="cheat-empty-title">No results</div>
+          <div class="cheat-empty-sub">Try a different search term</div>
+        </div>`;
+    }
+  }
+
+  // ── TOPIC TABS ─────────────────────────────────────
+  async function setActiveTopic(topicKey) {
+    _activeTopic = topicKey;
+
+    // Update tab styles
+    document.querySelectorAll('.cheat-tab').forEach(tab => {
+      tab.classList.toggle('active', tab.dataset.topic === topicKey);
+    });
+
+    // Apply accent
+    if (topicKey !== 'all' && TOPICS[topicKey]) {
+      applyTopicAccent(TOPICS[topicKey]);
+    } else {
+      document.documentElement.style.setProperty('--accent', 'var(--green)');
+      document.documentElement.style.setProperty('--accent-rgb', '61,255,122');
+    }
+
+    // Load if needed
+    if (topicKey !== 'all' && !_loadedData[topicKey]) {
+      await loadTopicData(topicKey);
+    }
+
+    renderGrid();
+  }
+
+  function buildTopicTabs() {
+    const tabsContainer = document.getElementById('cheat-tabs');
+
+    Object.values(TOPICS).forEach(t => {
+      const tab = document.createElement('button');
+      tab.className = 'cheat-tab';
+      tab.dataset.topic = t.key;
+      tab.style.cssText = `--tc-rgb:${t.rgb};--tc-color:${t.color}`;
+      tab.innerHTML = `${t.icon} ${t.label}`;
+      tab.addEventListener('click', () => setActiveTopic(t.key));
+      tabsContainer.appendChild(tab);
+    });
+
+    tabsContainer.querySelector('[data-topic="all"]').addEventListener('click', () => setActiveTopic('all'));
+  }
+
+  // ── LOAD TOPIC DATA ────────────────────────────────
+  async function loadTopicData(topicKey) {
+    const t = TOPICS[topicKey];
+    if (!t) return;
+    try {
+      await loadScript(t.scripts[0]);
+      const cheatData = window[t.cheatVar];
+      if (cheatData) _loadedData[topicKey] = cheatData;
+    } catch(e) {
+      console.warn('Failed to load', topicKey, e);
+    }
+  }
+
+  async function loadAllTopics() {
+    await Promise.allSettled(
+      Object.keys(TOPICS).map(k => loadTopicData(k))
+    );
+  }
+
+  // ── SEARCH ─────────────────────────────────────────
+  function initSearch() {
+    const inp = document.getElementById('cheat-search');
+    const clearBtn = document.getElementById('btn-clear-search');
+
+    inp.addEventListener('input', () => {
+      _searchVal = inp.value.toLowerCase().trim();
+      clearBtn.style.display = _searchVal ? 'inline-flex' : 'none';
+      // If searching across all topics, ensure all are loaded
+      if (_activeTopic === 'all') {
+        loadAllTopics().then(renderGrid);
+      } else {
+        renderGrid();
+      }
+    });
+
+    clearBtn.addEventListener('click', () => {
+      inp.value = '';
+      _searchVal = '';
+      clearBtn.style.display = 'none';
+      renderGrid();
+    });
+
+    // Focus search with /
+    document.addEventListener('keydown', e => {
+      if (e.key === '/' && document.activeElement !== inp) {
+        e.preventDefault();
+        inp.focus();
+      }
+    });
+  }
+
+  // ── BOOT ──────────────────────────────────────────
+  document.addEventListener('DOMContentLoaded', async () => {
+    Progress.load();
+    UI.setActiveNav('cheatsheet');
+    updateHeaderStats();
+
+    buildTopicTabs();
+    initSearch();
+
+    // Pre-select topic from URL or load all
+    const topicParam = getParam('topic');
+
+    if (topicParam && TOPICS[topicParam]) {
+      // Load and show specific topic immediately
+      await loadTopicData(topicParam);
+      await setActiveTopic(topicParam);
+      // Load rest in background
+      loadAllTopics();
+    } else {
+      // Load all topics
+      await loadAllTopics();
+      setActiveTopic('all');
+    }
+  });
+  </script>
+</body>
+</html>
