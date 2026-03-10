@@ -1,0 +1,864 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Study — DevOps Master</title>
+  <link rel="stylesheet" href="css/base.css">
+  <link rel="stylesheet" href="css/layout.css">
+  <link rel="stylesheet" href="css/components.css">
+  <style>
+    /* ── STUDY HERO BAR ─────────────────────────────── */
+    .study-hero {
+      padding: var(--gap-lg) 0 var(--gap);
+      border-bottom: 1px solid var(--border);
+      margin-bottom: var(--gap);
+    }
+    .study-hero-inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+    .study-topic-label {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .study-topic-icon {
+      width: 40px; height: 40px;
+      background: rgba(var(--accent-rgb), .1);
+      border: 1px solid rgba(var(--accent-rgb), .25);
+      border-radius: var(--r);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.2rem;
+    }
+    .study-topic-name {
+      font-family: var(--font-display);
+      font-weight: 700;
+      font-size: 1rem;
+      color: var(--text-bright);
+    }
+    .study-topic-count {
+      font-family: var(--font-mono);
+      font-size: .67rem;
+      color: var(--text-dim);
+      margin-top: 2px;
+    }
+    .study-hero-actions {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+
+    /* ── FILTER BAR ─────────────────────────────────── */
+    .filter-bar {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--r-lg);
+      padding: 14px var(--gap);
+      margin-bottom: var(--gap);
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .filter-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .filter-label {
+      font-family: var(--font-mono);
+      font-size: .62rem;
+      font-weight: 700;
+      letter-spacing: .1em;
+      text-transform: uppercase;
+      color: var(--text-dim);
+      min-width: 55px;
+      flex-shrink: 0;
+    }
+    .filter-pills {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+      flex: 1;
+    }
+
+    /* Mode select */
+    .mode-select-wrap {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .mode-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 5px 12px;
+      border-radius: 999px;
+      font-family: var(--font-mono);
+      font-size: .67rem;
+      font-weight: 600;
+      border: 1px solid var(--border);
+      background: transparent;
+      color: var(--text-dim);
+      cursor: pointer;
+      transition: all var(--fast) var(--ease);
+    }
+    .mode-btn:hover { border-color: var(--border-2); color: var(--text); }
+    .mode-btn.active {
+      background: rgba(var(--accent-rgb), .12);
+      color: var(--accent, var(--green));
+      border-color: rgba(var(--accent-rgb), .35);
+    }
+    .toggle-row {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+    }
+    .toggle-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 12px;
+      border-radius: 999px;
+      font-family: var(--font-mono);
+      font-size: .67rem;
+      font-weight: 600;
+      border: 1px solid var(--border);
+      background: transparent;
+      color: var(--text-dim);
+      cursor: pointer;
+      transition: all var(--fast) var(--ease);
+    }
+    .toggle-chip.active-star   { color: var(--star); border-color: rgba(255,193,7,.35); background: rgba(255,193,7,.08); }
+    .toggle-chip.active-int    { color: var(--orange); border-color: rgba(255,140,66,.35); background: rgba(255,140,66,.08); }
+
+    /* ── FC AREA ─────────────────────────────────────── */
+    .fc-area {
+      max-width: 680px;
+      margin: 0 auto;
+    }
+
+    /* Meta bar */
+    .fc-meta {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 12px;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .fc-meta-left {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .fc-counter {
+      font-family: var(--font-mono);
+      font-size: .7rem;
+      color: var(--text-dim);
+    }
+    .fc-mastered-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-family: var(--font-mono);
+      font-size: .58rem;
+      font-weight: 700;
+      color: var(--green);
+      background: var(--green-bg);
+      border: 1px solid var(--green-dim);
+    }
+    .fc-pbar-wrap {
+      width: 100%;
+      height: 2px;
+      background: var(--border);
+      border-radius: 1px;
+      overflow: hidden;
+      margin-bottom: 12px;
+    }
+    .fc-pbar {
+      height: 100%;
+      background: var(--accent, var(--green));
+      border-radius: 1px;
+      transition: width .4s var(--ease);
+      width: 0%;
+    }
+
+    /* ── FLASHCARD ───────────────────────────────────── */
+    .flashcard-scene {
+      perspective: 1200px;
+      margin-bottom: 16px;
+      cursor: pointer;
+      user-select: none;
+      min-height: 240px;  /* must match .flashcard min-height */
+    }
+    .flashcard {
+      position: relative;
+      width: 100%;
+      min-height: 240px;
+      transition: transform .55s cubic-bezier(.4,0,.2,1);
+      transform-style: preserve-3d;
+    }
+    .flashcard.is-flipped { transform: rotateX(180deg); }
+
+    .fc-face {
+      position: absolute;
+      top: 0; left: 0; right: 0;
+      min-height: 240px;
+      backface-visibility: hidden;
+      -webkit-backface-visibility: hidden;
+      border-radius: var(--r-lg);
+      display: flex;
+      flex-direction: column;
+      padding: var(--gap-lg);
+      background: var(--card);
+      border: 1px solid var(--border);
+      transition: border-color var(--mid) var(--ease);
+    }
+    .flashcard-scene:hover .fc-face { border-color: rgba(var(--accent-rgb), .3); }
+    .fc-back { transform: rotateX(180deg); }
+
+    /* accent glow on front */
+    .fc-front::before {
+      content: '';
+      position: absolute;
+      top: 0; left: 0; right: 0;
+      height: 1px;
+      background: linear-gradient(90deg,
+        transparent, rgba(var(--accent-rgb),.6), transparent);
+      border-radius: var(--r-lg) var(--r-lg) 0 0;
+    }
+
+    .fc-face-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 14px;
+    }
+    .fc-topic-tag {
+      font-family: var(--font-mono);
+      font-size: .62rem;
+      font-weight: 700;
+      letter-spacing: .1em;
+      text-transform: uppercase;
+      color: var(--accent, var(--green));
+      background: rgba(var(--accent-rgb), .08);
+      padding: 3px 8px;
+      border-radius: 4px;
+    }
+    .fc-star-btn {
+      background: none;
+      border: none;
+      cursor: pointer;
+      font-size: 1.2rem;
+      color: var(--text-muted);
+      transition: all var(--fast) var(--ease);
+      padding: 2px;
+      line-height: 1;
+    }
+    .fc-star-btn:hover { color: var(--star); transform: scale(1.15); }
+    .fc-star-btn.starred { color: var(--star); }
+
+    .fc-question {
+      font-family: var(--font-body);
+      font-size: 1.05rem;
+      font-weight: 600;
+      color: var(--text-bright);
+      line-height: 1.55;
+      flex: 1;
+      display: flex;
+      align-items: center;
+    }
+
+    .fc-flip-hint {
+      font-family: var(--font-mono);
+      font-size: .6rem;
+      color: var(--text-muted);
+      text-align: center;
+      margin-top: 14px;
+      letter-spacing: .08em;
+    }
+
+    /* BACK */
+    .fc-back-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 14px;
+    }
+    .fc-interview-flag {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      font-family: var(--font-mono);
+      font-size: .6rem;
+      font-weight: 700;
+      color: var(--orange);
+      background: rgba(255,140,66,.08);
+      border: 1px solid rgba(255,140,66,.25);
+      padding: 2px 8px;
+      border-radius: 4px;
+    }
+    .fc-answer {
+      font-family: var(--font-mono);
+      font-size: .82rem;
+      color: var(--text);
+      line-height: 1.75;
+      flex: 1;
+      white-space: pre-line;
+    }
+
+    /* ── CONTROLS ────────────────────────────────────── */
+    .ctrl-row {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+      justify-content: center;
+      flex-wrap: wrap;
+      margin-bottom: 10px;
+    }
+    .ctrl-rate { display: flex; gap: 8px; flex-wrap: wrap; justify-content: center; }
+    .ctrl-nav  { display: flex; gap: 8px; flex-wrap: wrap; justify-content: center; }
+
+    /* ── EXPLAIN TOGGLE ──────────────────────────────── */
+    .explain-toggle-row {
+      text-align: center;
+      margin-bottom: 10px;
+    }
+
+    /* ── EXPLAIN PANEL ───────────────────────────────── */
+    .explain-panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--r-lg);
+      overflow: hidden;
+      max-height: 0;
+      transition: max-height .45s cubic-bezier(.4,0,.2,1), border-color .2s;
+      margin-bottom: var(--gap-lg);
+    }
+    .explain-panel.open {
+      max-height: 600px;
+      border-color: rgba(var(--accent-rgb), .25);
+    }
+
+    .explain-tabs {
+      display: flex;
+      border-bottom: 1px solid var(--border);
+      background: var(--card);
+    }
+    .explain-tab {
+      flex: 1;
+      padding: 10px;
+      font-family: var(--font-mono);
+      font-size: .67rem;
+      font-weight: 600;
+      color: var(--text-dim);
+      background: none;
+      border: none;
+      cursor: pointer;
+      transition: all var(--fast) var(--ease);
+      border-bottom: 2px solid transparent;
+      letter-spacing: .05em;
+    }
+    .explain-tab:hover { color: var(--text); }
+    .explain-tab.active {
+      color: var(--accent, var(--green));
+      border-bottom-color: var(--accent, var(--green));
+    }
+
+    .explain-body {
+      display: none;
+      padding: var(--gap);
+    }
+    .explain-body.active { display: block; }
+
+    .explain-text {
+      font-family: var(--font-body);
+      font-size: .78rem;
+      color: var(--text);
+      line-height: 1.75;
+    }
+    .explain-text code {
+      font-family: var(--font-mono);
+      font-size: .78em;
+      background: var(--card);
+      padding: 1px 5px;
+      border-radius: 4px;
+      color: var(--accent, var(--green));
+    }
+
+    .example-block {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--r);
+      overflow: hidden;
+    }
+    .example-block-head {
+      padding: 8px 14px;
+      background: rgba(0,0,0,.3);
+      font-family: var(--font-mono);
+      font-size: .6rem;
+      color: var(--text-dim);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 1px solid var(--border);
+    }
+    .example-code {
+      display: block;
+      padding: 14px 16px;
+      font-family: var(--font-mono);
+      font-size: .72rem;
+      color: var(--green);
+      line-height: 1.65;
+      white-space: pre;
+      overflow-x: auto;
+    }
+
+    .interview-tip-box {
+      background: rgba(255,140,66,.05);
+      border: 1px solid rgba(255,140,66,.2);
+      border-radius: var(--r);
+      padding: 12px 14px;
+    }
+    .interview-tip-head {
+      font-family: var(--font-mono);
+      font-size: .62rem;
+      font-weight: 700;
+      color: var(--orange);
+      margin-bottom: 8px;
+      letter-spacing: .08em;
+    }
+    #interview-tip {
+      font-family: var(--font-body);
+      font-size: .76rem;
+      color: var(--text);
+      line-height: 1.7;
+    }
+    #interview-tip code {
+      font-family: var(--font-mono);
+      font-size: .78em;
+      color: var(--orange);
+      background: rgba(255,140,66,.08);
+      padding: 1px 5px;
+      border-radius: 4px;
+    }
+
+    /* ── TOPIC PICKER MODAL ──────────────────────────── */
+    .topic-picker-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
+      gap: 8px;
+      max-height: 340px;
+      overflow-y: auto;
+    }
+    .topic-picker-item {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+      padding: 12px 8px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--r);
+      cursor: pointer;
+      transition: all var(--fast) var(--ease);
+      text-decoration: none;
+      color: inherit;
+    }
+    .topic-picker-item:hover {
+      border-color: var(--border-2);
+      background: var(--card-hover);
+    }
+    .tp-icon { font-size: 1.4rem; }
+    .tp-label {
+      font-family: var(--font-mono);
+      font-size: .62rem;
+      font-weight: 600;
+      color: var(--text);
+      text-align: center;
+      line-height: 1.3;
+    }
+
+    /* ── DIFF FILTER PILLS COLOUR ────────────────────── */
+    .pill.d1.active { background: rgba(61,255,122,.12);  color: var(--d1); border-color: rgba(61,255,122,.3); }
+    .pill.d2.active { background: rgba(77,159,255,.12);  color: var(--d2); border-color: rgba(77,159,255,.3); }
+    .pill.d3.active { background: rgba(255,229,102,.12); color: var(--d3); border-color: rgba(255,229,102,.3); }
+    .pill.d4.active { background: rgba(255,140,66,.12);  color: var(--d4); border-color: rgba(255,140,66,.3); }
+    .pill.d5.active { background: rgba(255,77,106,.12);  color: var(--d5); border-color: rgba(255,77,106,.3); }
+
+    /* Empty state */
+    .fc-area .empty-state {
+      padding: var(--gap-xl) var(--gap);
+      text-align: center;
+    }
+  </style>
+</head>
+<body data-page="study">
+
+  <div id="toast-container"></div>
+
+  <!-- ── HEADER ─────────────────────────────────────── -->
+  <header class="header">
+    <div class="header-inner container">
+      <a class="header-logo" href="index.html">
+        <span class="header-logo-icon">⚡</span>
+        <span>DevOps <strong>Master</strong></span>
+      </a>
+      <nav class="header-nav">
+        <a class="header-nav-link" data-page="dashboard"  href="index.html">Dashboard</a>
+        <a class="header-nav-link" data-page="study"      href="study.html">Study</a>
+        <a class="header-nav-link" data-page="quiz"       href="quiz.html">Quiz</a>
+        <a class="header-nav-link" data-page="cheatsheet" href="cheatsheet.html">Cheatsheets</a>
+      </nav>
+      <div class="header-stats">
+        <div class="header-stat">
+          <span class="header-stat-icon">🔥</span>
+          <span id="h-streak">0</span>
+        </div>
+        <div class="header-stat">
+          <span class="header-stat-icon">✓</span>
+          <span id="h-mastered">0</span>
+        </div>
+        <div class="header-stat" style="color:var(--star)">
+          <span class="header-stat-icon">★</span>
+          <span id="h-starred">0</span>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- ── MAIN ──────────────────────────────────────── -->
+  <main class="container" style="max-width:900px">
+
+    <!-- STUDY HERO -->
+    <div class="study-hero">
+      <div class="study-hero-inner">
+        <div class="study-topic-label">
+          <div class="study-topic-icon" id="topic-icon">📚</div>
+          <div>
+            <div class="study-topic-name" id="topic-name">Loading…</div>
+            <div class="study-topic-count" id="topic-count"></div>
+          </div>
+        </div>
+        <div class="study-hero-actions">
+          <button class="btn btn-ghost btn-sm" id="btn-change-topic">Change Topic</button>
+          <a class="btn btn-ghost btn-sm" id="link-quiz" href="quiz.html">🧠 Quiz</a>
+          <a class="btn btn-ghost btn-sm" id="link-cheat" href="cheatsheet.html">📋 Cheatsheet</a>
+        </div>
+      </div>
+    </div>
+
+    <!-- FILTER BAR -->
+    <div class="filter-bar">
+      <!-- Mode -->
+      <div class="filter-row">
+        <span class="filter-label">Mode</span>
+        <div class="mode-select-wrap" id="mode-btns">
+          <button class="mode-btn active" data-mode="spaced">⚡ Spaced</button>
+          <button class="mode-btn" data-mode="seq">📋 Sequential</button>
+          <button class="mode-btn" data-mode="weak">⚠ Weak</button>
+          <button class="mode-btn" data-mode="unseen">👁 Unseen</button>
+          <button class="mode-btn" data-mode="starred">★ Starred</button>
+          <button class="mode-btn" data-mode="interview">🎯 Interview</button>
+        </div>
+      </div>
+
+      <!-- Category pills -->
+      <div class="filter-row">
+        <span class="filter-label">Category</span>
+        <div class="filter-pills" id="cat-pills"></div>
+      </div>
+
+      <!-- Difficulty pills -->
+      <div class="filter-row">
+        <span class="filter-label">Difficulty</span>
+        <div class="filter-pills" id="diff-pills">
+          <div class="pill active" id="diff-all">All</div>
+          <div class="pill d1" data-diff="1">Beginner</div>
+          <div class="pill d2" data-diff="2">Easy</div>
+          <div class="pill d3" data-diff="3">Intermediate</div>
+          <div class="pill d4" data-diff="4">Advanced</div>
+          <div class="pill d5" data-diff="5">Expert</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── FLASHCARD AREA ──────────────────────────── -->
+    <div class="fc-area" id="fc-area">
+
+      <!-- Hidden select synced by flashcards.js setMode() -->
+    <select id="fc-mode-select" style="display:none" aria-hidden="true"></select>
+
+    <!-- META BAR -->
+      <div class="fc-meta">
+        <div class="fc-meta-left">
+          <span class="fc-counter" id="fc-counter">— / —</span>
+          <span class="diff-badge d2" id="fc-diff-badge"></span>
+          <span class="pill pill-static" id="fc-cat-badge"></span>
+          <span class="fc-mastered-badge hidden" id="fc-mastered-badge">✓ Mastered</span>
+        </div>
+        <div id="fc-level-dots"></div>
+      </div>
+
+      <!-- PROGRESS BAR -->
+      <div class="fc-pbar-wrap">
+        <div class="fc-pbar" id="fc-pbar"></div>
+      </div>
+
+      <!-- FLASHCARD -->
+      <div class="flashcard-scene" id="fc-scene" onclick="Flashcards.flip()">
+        <div class="flashcard" id="flashcard">
+
+          <!-- FRONT -->
+          <div class="fc-face fc-front">
+            <div class="fc-face-head">
+              <span class="fc-topic-tag" id="fc-topic-tag"></span>
+              <button class="fc-star-btn" id="fc-star-btn"
+                onclick="event.stopPropagation(); Flashcards.toggleStar()">☆</button>
+            </div>
+            <div class="fc-question" id="fc-question">Loading…</div>
+            <div class="fc-flip-hint">Click to flip · Space / Enter</div>
+          </div>
+
+          <!-- BACK -->
+          <div class="fc-face fc-back">
+            <div class="fc-back-head">
+              <span class="fc-topic-tag" id="fc-topic-tag-b"></span>
+              <span class="fc-interview-flag hidden" id="fc-interview-flag">🎯 Interview Q</span>
+            </div>
+            <div class="fc-answer" id="fc-answer"></div>
+          </div>
+
+        </div>
+      </div>
+
+      <!-- CONTROLS: Rate (shown after flip) -->
+      <div class="ctrl-row">
+        <div class="ctrl-rate hidden" id="ctrl-rate">
+          <button class="btn btn-forgot" onclick="Flashcards.rate(0)" title="1">
+            ✗ Forgot <kbd>1</kbd>
+          </button>
+          <button class="btn btn-fuzzy" onclick="Flashcards.rate(1)" title="2">
+            ~ Fuzzy <kbd>2</kbd>
+          </button>
+          <button class="btn btn-got" onclick="Flashcards.rate(2)" title="3">
+            ✓ Got it! <kbd>3</kbd>
+          </button>
+        </div>
+        <div class="ctrl-nav" id="ctrl-nav">
+          <button class="btn btn-ghost btn-sm" onclick="Flashcards.skip()" title="→">
+            Skip →
+          </button>
+        </div>
+      </div>
+
+      <!-- EXPLANATION TOGGLE (visible after flip) -->
+      <div class="explain-toggle-row hidden" id="explain-toggle-row">
+        <button class="btn btn-ghost btn-sm" id="explain-toggle-btn"
+          onclick="Flashcards.toggleExplain()">
+          📖 Show explanation
+        </button>
+      </div>
+
+      <!-- EXPLANATION PANEL -->
+      <div class="explain-panel" id="explain-panel">
+        <div class="explain-tabs">
+          <button class="explain-tab active" data-tab="explanation"
+            onclick="Flashcards.switchTab('explanation')">Explanation</button>
+          <button class="explain-tab" data-tab="example"
+            onclick="Flashcards.switchTab('example')">Example</button>
+          <button class="explain-tab" data-tab="interview"
+            onclick="Flashcards.switchTab('interview')">🎯 Interview Tip</button>
+        </div>
+
+        <!-- Explanation -->
+        <div class="explain-body active" data-tab="explanation">
+          <div class="explain-text" id="explain-text"></div>
+        </div>
+
+        <!-- Example -->
+        <div class="explain-body" data-tab="example">
+          <div class="example-block" id="example-block">
+            <div class="example-block-head">
+              <span>Terminal / Code</span>
+              <button class="btn btn-ghost btn-sm"
+                onclick="UI.copyText(document.getElementById('example-code').textContent)">Copy</button>
+            </div>
+            <code class="example-code" id="example-code"></code>
+          </div>
+        </div>
+
+        <!-- Interview Tip -->
+        <div class="explain-body" data-tab="interview">
+          <div class="interview-tip-box">
+            <div class="interview-tip-head">🎯 What interviewers look for</div>
+            <div id="interview-tip"></div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+    <!-- end fc-area -->
+
+  </main>
+
+  <!-- ── SCRIPTS ────────────────────────────────────── -->
+  <script src="js/progress.js"></script>
+  <script src="js/ui.js"></script>
+  <script src="js/app.js"></script>
+  <script src="js/flashcards.js"></script>
+
+  <script>
+  // ── STUDY PAGE INIT ────────────────────────────────
+  let _topicKey  = null;
+  let _topic     = null;
+  let _cards     = [];
+  let _activeCats  = new Set();
+  let _activeDiffs = new Set();
+
+  function getParam(name) {
+    return new URLSearchParams(window.location.search).get(name);
+  }
+
+  async function boot() {
+    Progress.load();
+    UI.setActiveNav('study');
+
+    _topicKey = getParam('topic') || 'linux';
+    if (!TOPICS[_topicKey]) _topicKey = 'linux';
+    _topic = TOPICS[_topicKey];
+
+    // Apply accent colour
+    applyTopicAccent(_topic);
+
+    // Update hero
+    document.getElementById('topic-icon').textContent = _topic.icon;
+    document.getElementById('topic-name').textContent = _topic.label;
+    document.getElementById('link-quiz').href  = `quiz.html?topic=${_topicKey}`;
+    document.getElementById('link-cheat').href = `cheatsheet.html?topic=${_topicKey}`;
+
+    // Load data
+    await loadTopicScripts(_topicKey);
+    _cards = window[_topic.dataVar] || [];
+
+    // Update header
+    document.getElementById('topic-count').textContent =
+      `${_cards.length} cards`;
+    updateHeaderStats();
+
+    // Build category pills
+    buildCatPills();
+    buildDiffPills();
+
+    // Init flashcards engine
+    Flashcards.init(_topicKey, _cards, { mode: 'spaced' });
+
+    // Mode buttons
+    document.getElementById('mode-btns').addEventListener('click', e => {
+      const btn = e.target.closest('.mode-btn');
+      if (!btn) return;
+      const mode = btn.dataset.mode;
+      document.querySelectorAll('.mode-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      Flashcards.setMode(mode);
+    });
+
+    // Change topic
+    document.getElementById('btn-change-topic').addEventListener('click', showTopicPicker);
+  }
+
+  function buildCatPills() {
+    const cats = [...new Set(_cards.map(c => c.category))].sort();
+    const container = document.getElementById('cat-pills');
+
+    // All pill
+    const allPill = document.createElement('div');
+    allPill.className = 'pill active';
+    allPill.textContent = 'All';
+    allPill.onclick = () => {
+      _activeCats.clear();
+      container.querySelectorAll('.pill').forEach(p => p.classList.remove('active'));
+      allPill.classList.add('active');
+      Flashcards.setActiveCats(_activeCats);
+    };
+    container.appendChild(allPill);
+
+    cats.forEach(cat => {
+      const p = document.createElement('div');
+      p.className = 'pill';
+      p.textContent = cat;
+      p.onclick = () => {
+        allPill.classList.remove('active');
+        if (_activeCats.has(cat)) {
+          _activeCats.delete(cat);
+          p.classList.remove('active');
+        } else {
+          _activeCats.add(cat);
+          p.classList.add('active');
+        }
+        if (_activeCats.size === 0) allPill.classList.add('active');
+        Flashcards.setActiveCats(_activeCats);
+      };
+      container.appendChild(p);
+    });
+  }
+
+  function buildDiffPills() {
+    const labels = ['','Beginner','Easy','Intermediate','Advanced','Expert'];
+    const container = document.getElementById('diff-pills');
+    const allPill = container.querySelector('#diff-all');
+
+    allPill.onclick = () => {
+      _activeDiffs.clear();
+      container.querySelectorAll('.pill[data-diff]').forEach(p => p.classList.remove('active'));
+      allPill.classList.add('active');
+      Flashcards.setActiveDiffs(_activeDiffs);
+    };
+
+    container.querySelectorAll('.pill[data-diff]').forEach(pill => {
+      const d = parseInt(pill.dataset.diff);
+      pill.onclick = () => {
+        allPill.classList.remove('active');
+        if (_activeDiffs.has(d)) {
+          _activeDiffs.delete(d);
+          pill.classList.remove('active');
+        } else {
+          _activeDiffs.add(d);
+          pill.classList.add('active');
+        }
+        if (_activeDiffs.size === 0) allPill.classList.add('active');
+        Flashcards.setActiveDiffs(_activeDiffs);
+      };
+    });
+  }
+
+  async function showTopicPicker() {
+    const gridHTML = Object.values(TOPICS).map(t => `
+      <a class="topic-picker-item" href="study.html?topic=${t.key}">
+        <span class="tp-icon">${t.icon}</span>
+        <span class="tp-label">${t.label}</span>
+      </a>`).join('');
+
+    await UI.modal({
+      title: 'Choose a Topic',
+      body: `<div class="topic-picker-grid">${gridHTML}</div>`,
+      actions: [{ label: 'Cancel', cls: 'btn-ghost', value: null }]
+    });
+  }
+
+  document.addEventListener('DOMContentLoaded', boot);
+  </script>
+</body>
+</html>
